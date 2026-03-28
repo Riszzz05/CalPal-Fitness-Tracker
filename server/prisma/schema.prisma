@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              Int       @id @default(autoincrement())
+  email           String    @unique
+  password        String
+  name            String
+  age             Int?
+  gender          String?
+  heightCm        Float?
+  weightKg        Float?
+  activityLevel   String?
+  bmr             Float?
+  tdee            Float?
+  isSetupComplete Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  dietLogs        DietLog[]
+  waterLogs       WaterLog[]
+  weighIns        WeighIn[]
+}
+
+model FoodItem {
+  id              Int       @id @default(autoincrement())
+  name            String
+  category        String?
+  calories        Float
+  protein         Float?
+  carbs           Float?
+  fats            Float?
+  fiberG          Float?
+  source          String?
+
+  dietLogs        DietLog[]
+
+  @@index([name])
+}
+
+model DietLog {
+  id              Int       @id @default(autoincrement())
+  logDate         DateTime  @db.Date
+  userId          Int
+  user            User      @relation(fields: [userId], references: [id])
+  foodItemId      Int
+  foodItem        FoodItem  @relation(fields: [foodItemId], references: [id])
+  quantityGrams   Float
+  calories        Float
+  loggedAt        DateTime  @default(now())
+
+  @@index([userId, logDate])
+}
+
+model WaterLog {
+  id              Int       @id @default(autoincrement())
+  logDate         DateTime  @db.Date
+  userId          Int
+  user            User      @relation(fields: [userId], references: [id])
+  volumeMl        Float
+  loggedAt        DateTime  @default(now())
+
+  @@index([userId, logDate])
+}
+
+model WeighIn {
+  id              Int       @id @default(autoincrement())
+  userId          Int
+  user            User      @relation(fields: [userId], references: [id])
+  weightKg        Float
+  recordedAt      DateTime  @default(now())
+
+  @@index([userId])
+}
